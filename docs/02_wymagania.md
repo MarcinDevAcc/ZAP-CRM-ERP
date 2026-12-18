@@ -12,11 +12,23 @@ NFR bez liczby i warunków pomiaru; diagram bez ścieżki błędu; inne nazwy ak
 
 | ID | Aktor | Opis | Kluczowe uprawnienia | Interesariusz |
 |---|---|---|---|---|
-| ACT-01 | [Gość] | [niezalogowany użytkownik] | [przeglądanie oferty] | INT-02 |
-| ACT-02 | [Klient] | [ ] | [ ] | INT-02 |
-| ACT-03 | [Pracownik obsługi] | [ ] | [ ] | INT-03 |
-| ACT-04 | [Administrator] | [ ] | [zarządzanie kontami i słownikami] | INT-04 |
-| ACT-05 | [System zewnętrzny — np. bramka płatności] | aktor systemowy | [ ] | INT-05 |
+| ACT-01 | Specjalista ds. Rozliczeń | Pracownik operacyjny (profil biznesowy) weryfikujący niezgodności między CRM i ERP | Przegląd kolejki wyjątków, zatwierdzanie lub odrzucanie korekt z uzasadnieniem, filtrowanie sesji | INT-02 |
+| ACT-02 | Audytor / Kontroler Finansowy | Profil biznesowy do kontroli i audytu (odczyt bez modyfikacji danych operacyjnych) | Podgląd rejestrów audytu, historii decyzji, raportów uzgodnień i eksport zestawień | INT-03 |
+| ACT-03 | Administrator Integracji | Rola techniczna utrzymująca połączenia, harmonogramy i dostęp RBAC | Zarządzanie kontami i rolami, konfiguracja konektorów, reguł mapowania i harmonogramów | INT-04 |
+| ACT-04 | System CRM / ERP (API) | Aktor systemowy dostarczający paczki danych kontrahentów i dokumentów | Autoryzowany odczyt i eksport danych źródłowych (zgodnie z `OUT-01` bez zapisu zwrotnego) | INT-05 |
+
+### Macierz uprawnień (podstawa dla RBAC w rozdz. 5)
+
+Legenda: `✔` pełny dostęp do operacji, `własne` dostęp ograniczony do własnych zapisów, `✖` brak dostępu.
+
+| Operacja / zasób | ACT-01 Specjalista ds. Rozliczeń | ACT-02 Audytor / Kontroler Finansowy | ACT-03 Administrator Integracji | ACT-04 System CRM / ERP (API) |
+|---|:-:|:-:|:-:|:-:|
+| Odczyt kolejki wyjątków i sesji synchronizacji | ✔ | ✔ | ✔ | ✖ |
+| Zatwierdzanie lub odrzucanie korekt z komentarzem | ✔ | ✖ | ✖ | ✖ |
+| Podgląd i eksport rejestru audytu oraz raportów | własne | ✔ | ✔ | ✖ |
+| Konfiguracja konektorów, reguł mapowania i harmonogramów | ✖ | ✖ | ✔ | ✖ |
+| Zarządzanie kontami użytkowników i rolami (RBAC) | ✖ | ✖ | ✔ | ✖ |
+| Przekazywanie danych źródłowych (odczyt / eksport) | ✖ | ✖ | ✖ | ✔ |
 
 ## 2.2. Modele procesów biznesowych
 
