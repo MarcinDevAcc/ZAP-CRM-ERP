@@ -34,7 +34,8 @@ Legenda: `✔` pełny dostęp do operacji, `własne` dostęp ograniczony do wła
 
 ### PROC-01: Automatyczna synchronizacja i walidacja danych z CRM i ERP
 
-**Wyzwalacz:** harmonogram zadań wsadowych (`MOD-05`) lub ręczne uruchomienie sesji przez Administratora Integracji (`ACT-03`). · **Aktorzy:** `ACT-03`, `ACT-04` · **Moduły i cele:** `MOD-01`, `MOD-02`, `MOD-04`, `MOD-05`; `CEL-02`, `CEL-03`; wyłączenie `OUT-01` · **Powiązane wymagania (planowane, do weryfikacji w sekcji 2.3):** `FR-01`, `FR-02`, `FR-03`, `FR-04`
+**Wyzwalacz:** harmonogram zadań wsadowych (`MOD-05`) lub ręczne uruchomienie sesji przez Administratora Integracji (`ACT-03`).
+· **Aktorzy:** `ACT-03`, `ACT-04` · **Moduły i cele:** `MOD-01`, `MOD-02`, `MOD-04`, `MOD-05`; `CEL-02`, `CEL-03`; wyłączenie `OUT-01` · **Powiązane wymagania:** `FR-01`, `FR-02`, `FR-03`, `FR-04`, `FR-09`, `FR-10` (przekrojowe), `FR-11`, `FR-12`
 
 ```mermaid
 flowchart TD
@@ -77,7 +78,8 @@ flowchart TD
 
 ### PROC-02: Ręczna obsługa rozbieżności i kontrola audytowa
 
-**Wyzwalacz:** pojawienie się wyjątku ze statusem `NOWA` w kolejce rozbieżności (wynik `PROC-01`) i otwarcie panelu przez Specjalistę ds. Rozliczeń (`ACT-01`). · **Aktorzy:** `ACT-01`, `ACT-02` · **Moduły i cele:** `MOD-03`, `MOD-04`; `CEL-01`, `CEL-03`; wyłączenia `OUT-01`, `OUT-04` · **Powiązane wymagania (planowane, do weryfikacji w sekcji 2.3):** `FR-05`, `FR-06`, `FR-07`, `FR-08`
+**Wyzwalacz:** pojawienie się wyjątku ze statusem `NOWA` w kolejce rozbieżności (wynik `PROC-01`) i otwarcie panelu przez Specjalistę ds. Rozliczeń (`ACT-01`). 
+· **Aktorzy:** `ACT-01`, `ACT-02` · **Moduły i cele:** `MOD-03`, `MOD-04`; `CEL-01`, `CEL-03`; wyłączenia `OUT-01`, `OUT-04` · **Powiązane wymagania:** `FR-05`, `FR-06`, `FR-07`, `FR-08`, `FR-10` (przekrojowe); wyłączone w v1.0 (`Won't`): `FR-13` (`OUT-01`), `FR-14` (`OUT-04`)
 
 ```mermaid
 flowchart TD
