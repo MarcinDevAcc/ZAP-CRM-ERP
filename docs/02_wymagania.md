@@ -236,17 +236,15 @@ Kryteria dotyczą wszystkich wymagań o priorytecie `Must` (`FR-01` do `FR-07` o
 
 ## 2.4. Wymagania niefunkcjonalne (ISO/IEC 25010)
 
-<!--
-Charakterystyki ISO/IEC 25010: przydatność funkcjonalna, wydajność, kompatybilność, użyteczność (interaction capability),
-niezawodność, bezpieczeństwo, utrzymywalność, przenaszalność (flexibility), [w wersji 2023 także: safety].
-Każde NFR: wartość + jednostka + warunki + sposób weryfikacji. ZŁE: "System ma być szybki". DOBRE: poniżej.
--->
+Zestawienie obejmuje 8 mierzalnych wymagań z 6 charakterystyk normy ISO/IEC 25010:2023 (wydajność, bezpieczeństwo, niezawodność, użyteczność, utrzymywalność, przenaszalność). Wartości liczbowe stanowią bazę dla przyszłego rozdziału 5 (`docs/05_bezpieczenstwo_eksploatacja.md`: RBAC, RODO, RPO/RTO, gotowość pod CI/CD) oraz testów w cz. 2 projektu.
 
-| ID | Charakterystyka ISO 25010 | Wymaganie (mierzalne) | Sposób weryfikacji (cz. 2) | Priorytet |
-|---|---|---|---|---|
-| NFR-01 | Wydajność — czas odpowiedzi | [95% żądań wyszukiwania terminów obsłużonych w < 500 ms przy 100 równoczesnych użytkownikach] | [test obciążeniowy] | Must |
-| NFR-02 | Bezpieczeństwo — poufność | [hasła przechowywane wyłącznie jako skrót Argon2id; komunikacja wyłącznie TLS 1.2+] | [przegląd konfiguracji] | Must |
-| NFR-03 | Niezawodność — dostępność | [dostępność ≥ 99,5% w miesiącu, poza oknem serwisowym nd. 2:00–4:00] | [monitoring] | Should |
-| NFR-04 | Użyteczność — dostępność cyfrowa | [interfejs zgodny z WCAG 2.1 na poziomie AA] | [audyt narzędziem + test manualny] | Must |
-| NFR-05 | Utrzymywalność | [ ] | [ ] | |
-| NFR-06 | Przenaszalność / kompatybilność | [np. obsługa 2 ostatnich wersji Chrome, Firefox, Edge, Safari] | [ ] | |
+| ID | Charakterystyka ISO 25010 | Wymaganie (mierzalne: wartość, jednostka, warunki) | Sposób weryfikacji (cz. 2) | Priorytet |
+| :--- | :--- | :--- | :--- | :---: |
+| NFR-01 | Wydajność (czas odpowiedzi) | 95% (p95) żądań odczytu i filtrowania kolejki wyjątków (`FR-05`) oraz rejestru audytu (`FR-07`) jest obsługiwanych w czasie poniżej 500 ms przy 30 równoczesnych użytkownikach i zbiorze 100 000 rekordów wyjątków. | test obciążeniowy (np. k6 / JMeter) | Must |
+| NFR-02 | Wydajność (przetwarzanie wsadowe) | Pojedyncza sesja synchronizacji (`PROC-01`, `FR-01` do `FR-04`) obejmująca paczkę 10 000 rekordów kontrahentów i dokumentów kończy walidację oraz uzgadnianie w czasie nie dłuższym niż 5 min. | test wydajnościowy zadania wsadowego z pomiarem czasu sesji | Must |
+| NFR-03 | Bezpieczeństwo (poufność i integralność) | Hasła użytkowników są przechowywane wyłącznie jako skróty Argon2id; cała komunikacja sieciowa (panel webowy oraz konektor `ACT-04`) odbywa się przez TLS 1.2 lub nowszy; sekrety i tokeny API są przekazywane wyłącznie przez zmienne środowiskowe (zero sekretów w repozytorium); wpisy audytu (`FR-07`) mają charakter wyłącznie dopisywany (append-only). | przegląd konfiguracji, SAST / skan sekretów w repozytorium, testy integracyjne HTTP 403/405 | Must |
+| NFR-04 | Bezpieczeństwo (RODO i retencja) | System przetwarza wyłącznie minimalny zestaw pól osób kontaktowych B2B z CRM/ERP niezbędny do uzgodnienia rozbieżności (art. 5 i 6 RODO); logi audytowe decyzji (`FR-07`) są przechowywane przez 5 lat, a surowe paczki kwarantanny (`FR-03`) usuwane automatycznie po 30 dniach. | przegląd schematu bazy danych, konfiguracji retencji oraz test zadania czyszczącego | Must |
+| NFR-05 | Niezawodność (dostępność i odzyskiwanie) | Dostępność panelu webowego wynosi co najmniej 99,5% w skali miesiąca (poza oknem serwisowym w niedziele 02:00-04:00); parametry odtwarzania awaryjnego wynoszą: RPO <= 15 min oraz RTO <= 2 h (kopia pełna dobowa i przyrostowa/WAL w drugiej lokalizacji na terenie UE). | monitoring uptime/SLA oraz okresowy test odtworzenia bazy z kopii zapasowej | Must |
+| NFR-06 | Użyteczność (dostępność cyfrowa i ergonomia) | Interfejs webowy panelu wyjątków (`MOD-03`) spełnia standard WCAG 2.1 na poziomie AA (m.in. kontrast tekstu >= 4,5:1 oraz pełna obsługa klawiaturą kluczowego przepływu `FR-05` i `FR-06`). | audyt automatyczny (np. Lighthouse / axe) oraz test manualny nawigacji klawiaturą | Should |
+| NFR-07 | Utrzymywalność (testowalność i jakość kodu) | Logika silnika walidacji i uzgadniania (`MOD-02`) oraz egzekwowania RBAC (`FR-10`) osiąga pokrycie testami jednostkowymi i integracyjnymi >= 70%; błędy REST API są zwracane w ujednoliconym formacie RFC 9457. | raport pokrycia testów z potoku CI oraz testy kontraktowe API | Must |
+| NFR-08 | Przenaszalność i kompatybilność | System uruchamia się lokalnie i w środowisku docelowym jako zestaw kontenerów (Docker Compose) bez ręcznej konfiguracji zależności systemowych; interfejs webowy działa poprawnie w 2 ostatnich stabilnych wersjach przeglądarek Chrome, Firefox, Edge i Safari na rozdzielczościach od 1280x720 px (`OUT-02`). | test uruchomienia z czystego klonu repozytorium oraz macierz testów manualnych w przeglądarkach | Should |

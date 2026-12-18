@@ -30,15 +30,20 @@ Typowe błędy: macierz uzupełniana w ostatniej chwili i niezgodna z treścią;
 
 | ID Wymagania | Opis skrócony | Element architektury / rozwiązanie | Rozdział / ADR | Sposób weryfikacji |
 | :--- | :--- | :--- | :--- | :--- |
-| NFR-01 | [czas odpowiedzi < 500 ms] | [indeksy na TERMIN(poczatek), cache listy terminów] | 4.1, ADR-00x | test obciążeniowy |
-| NFR-02 | [ ] | [ ] | 5.1 | |
-| … | | | | |
+| NFR-01 | Czas odpowiedzi p95 < 500 ms (30 uż., 100 tys. rek.) | Indeksy na tabelach wyjątków i audytu, paginacja zapytań REST API (planowane) | 4.1, ADR (v0.9) | test obciążeniowy (k6 / JMeter) |
+| NFR-02 | Synchronizacja 10 000 rekordów <= 5 min | Przetwarzanie wsadowe strumieniowe/partiami w `MOD-01` i `MOD-02` (planowane) | 3.x, 4.x (v0.9) | test wydajnościowy zadania wsadowego |
+| NFR-03 | Argon2id, TLS 1.2+, sekrety z ENV, audyt append-only | Moduł auth/RBAC, brak uprawnień UPDATE/DELETE na tabeli audytu (planowane) | 5.1, ADR (v0.9) | przegląd konfiguracji, SAST, testy HTTP 403/405 |
+| NFR-04 | Minimalizacja RODO, retencja 5 lat / 30 dni | Polityka retencji bazy danych i automatyczne czyszczenie kwarantanny (planowane) | 5.2 (v0.9) | przegląd schematu DB i test retencji |
+| NFR-05 | Dostępność >= 99,5%, RPO <= 15 min, RTO <= 2 h | Kopia pełna + WAL w innej lokalizacji UE, monitoring SLA (planowane) | 5.3, 5.4 (v0.9) | monitoring uptime i test odtworzenia backupu |
+| NFR-06 | Zgodność interfejsu webowego z WCAG 2.1 AA | Kontrast >= 4,5:1, obsługa klawiaturą formularza `FR-05`/`FR-06` (planowane) | 3.x (v0.9) | audyt Lighthouse/axe i test manualny |
+| NFR-07 | Pokrycie testami >= 70%, błędy RFC 9457 | Testy jednostkowe/integracyjne `MOD-02` i RBAC, globalny handler wyjątków (planowane) | 4.x, 5.x (v0.9) | raport pokrycia CI i testy kontraktowe API |
+| NFR-08 | Konteneryzacja Docker Compose, 2 ostatnie wersje przeglądarek | Obrazy Docker + `.env.example`, responsywny UI >= 1280x720 px (planowane) | 3.x, 5.x (v0.9) | test czystego uruchomienia i testy w przeglądarkach |
 
 ## 6.3. Kontrola pokrycia
 
 | Miara | Wartość |
 |---|---|
 | Liczba FR Must / pokrytych | 8 / 0 (uzupełnienie po rozdz. 3 i 4, etap v0.9) |
-| Liczba NFR / pokrytych | [ ] / [ ] |
+| Liczba NFR / pokrytych | 8 / 0 (powiązania z architekturą i ADR do uzupełnienia w rozdz. 3-5, etap v0.9) |
 | Elementy architektury bez powiązanego wymagania | [lista lub „brak”] |
 | Tabele ERD bez powiązanego wymagania | [lista lub „brak”] |
