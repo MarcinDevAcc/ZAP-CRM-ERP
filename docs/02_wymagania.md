@@ -109,42 +109,130 @@ flowchart TD
 
 ## 2.3. Wymagania funkcjonalne (User Stories)
 
-<!-- Priorytet MoSCoW: Must / Should / Could / Won't. Kryteria akceptacji Given/When/Then — obowiązkowo dla każdego Must. -->
+Rozkład priorytetów MoSCoW (14 wymagań): `Must` 8 (57,1%), `Should` 3 (21,4%), `Could` 1 (7,1%), `Won't (v1.0)` 2 (14,3%). Wyłączenia `OUT-02` (dedykowana aplikacja mobilna) oraz `OUT-03` (obsługa KSeF po stronie ERP) pozostają poza zakresem v1.0 zgodnie z rozdz. 1.3.
 
 ### Zestawienie
 
 | ID | Tytuł | User Story | Aktor | Priorytet | Proces | Moduł |
-|---|---|---|---|---|---|---|
-| FR-01 | [ ] | Jako [aktor] chcę [akcja], aby [wartość]. | ACT-02 | Must | PROC-01 | MOD-01 |
-| FR-02 | [ ] | Jako … chcę … aby … | | Must | | |
-| FR-03 | [ ] | | | Must | | |
-| FR-04 | [ ] | | | Must | | |
-| FR-05 | [ ] | | | Must | | |
-| FR-06 | [ ] | | | Should | | |
-| FR-07 | [ ] | | | Should | | |
-| FR-08 | [ ] | | | Should | | |
-| FR-09 | [ ] | | | Could | | |
-| FR-10 | [ ] | | | Won't (v1.0) | | |
+| :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| FR-01 | Ekstrakcja paczek danych z REST API CRM/ERP | Jako Administrator Integracji (`ACT-03`) chcę uruchamiać (ręcznie lub według harmonogramu) odczyt danych kontrahentów i dokumentów z REST API systemów źródłowych (`ACT-04`) w trybie tylko do odczytu, aby pobierać aktualne paczki bez ryzyka modyfikacji baz produkcyjnych. | ACT-03 | Must | PROC-01 | MOD-01 |
+| FR-02 | Awaryjny import paczki danych z pliku CSV | Jako Administrator Integracji (`ACT-03`) chcę zaimportować paczkę danych z awaryjnego pliku CSV, gdy pobieranie przez REST API zakończy się błędem stałym lub przekroczy limit ponowień, aby utrzymać ciągłość sesji uzgadniania. | ACT-03 | Must | PROC-01 | MOD-01 |
+| FR-03 | Walidacja schematu i kwarantanna błędnych paczek | Jako Administrator Integracji (`ACT-03`) chcę, aby system weryfikował strukturę, wymagane pola i typy danych każdej paczki przed analizą, a niepoprawne paczki kierował do kwarantanny z alertem, aby nie zanieczyszczać bazy docelowej. | ACT-03 | Must | PROC-01 | MOD-02 |
+| FR-04 | Wykrywanie duplikatów i niezgodności kwot lub statusów | Jako Administrator Integracji (`ACT-03`) chcę, aby silnik uzgadniania wykrywał duplikaty kartotek kontrahentów oraz różnice kwot i statusów między CRM i ERP według reguł mapowania, aby automatycznie tworzyć wyjątki ze statusem `NOWA` i ograniczać duplikaty po zamknięciu miesiąca (`CEL-02`). | ACT-03 | Must | PROC-01 | MOD-02 |
+| FR-05 | Przeglądanie i filtrowanie kolejki wyjątków | Jako Specjalista ds. Rozliczeń (`ACT-01`) chcę filtrować kolejkę wyjątków (po statusie, dacie, sesji, kontrahencie i typie niezgodności) oraz porównywać obok siebie wartości z CRM i ERP, aby szybciej diagnozować rozbieżności (`CEL-01`). | ACT-01 | Must | PROC-02 | MOD-03 |
+| FR-06 | Zatwierdzanie lub odrzucanie korekty z uzasadnieniem | Jako Specjalista ds. Rozliczeń (`ACT-01`) chcę lokalnie zatwierdzić lub odrzucić wyjątek ze statusem `NOWA` po wpisaniu obowiązkowego komentarza (bez zapisu zwrotnego do źródeł, `OUT-01`), aby zamknąć rozbieżność z jawnym uzasadnieniem decyzji (`CEL-01`, `CEL-03`). | ACT-01 | Must | PROC-02 | MOD-03 |
+| FR-07 | Niezmienny rejestr audytu decyzji i sesji | Jako Audytor / Kontroler Finansowy (`ACT-02`) chcę mieć dostęp wyłącznie do odczytu niezmiennego rejestru każdej sesji synchronizacji, zmiany statusu oraz decyzji operatora (kto, kiedy, powód), aby potwierdzić 100% pokrycia śladem audytowym (`CEL-03`). | ACT-02 | Must | PROC-02 | MOD-04 |
+| FR-08 | Eksport historii decyzji i raportów uzgodnień | Jako Audytor / Kontroler Finansowy (`ACT-02`) chcę eksportować przefiltrowaną historię decyzji i raporty sesji do pliku CSV lub JSON, aby przekazywać zestawienia do kontroli finansowej i archiwizacji. | ACT-02 | Should | PROC-02 | MOD-04 |
+| FR-09 | Konfiguracja konektorów, reguł mapowania i harmonogramu | Jako Administrator Integracji (`ACT-03`) chcę edytować w panelu parametry źródeł danych, reguły dopasowania pól oraz harmonogram zadań wsadowych, aby dostosowywać integrację bez ręcznej modyfikacji plików konfiguracyjnych. | ACT-03 | Should | PROC-01 | MOD-05 |
+| FR-10 | Zarządzanie kontami użytkowników i egzekwowanie RBAC | Jako Administrator Integracji (`ACT-03`) chcę zarządzać kontami użytkowników i przypisywać im role (`ACT-01`, `ACT-02`, `ACT-03`) zgodnie z macierzą uprawnień z sekcji 2.1, aby system blokował nieuprawnione operacje kodem `HTTP 403`. | ACT-03 | Must | PROC-01, PROC-02 | MOD-05 |
+| FR-11 | Podgląd historii sesji i wskaźników KPI | Jako Audytor / Kontroler Finansowy (`ACT-02`) chcę przeglądać historię sesji wraz z liczbą przetworzonych rekordów, błędów, wyjątków oraz metrykami `CEL-01`, `CEL-02` i `CEL-03`, aby oceniać skuteczność procesu uzgadniania po kolejnych zamknięciach miesiąca. | ACT-02 | Should | PROC-01 | MOD-04 |
+| FR-12 | Zewnętrzne powiadomienia o awariach i kwarantannie | Jako Administrator Integracji (`ACT-03`) chcę otrzymywać powiadomienie e-mail lub webhook w momencie przejścia sesji do statusu `ZAKONCZONA_BLEDEM` albo `KWARANTANNA`, aby szybciej reagować bez ręcznego sprawdzania panelu. | ACT-03 | Could | PROC-01 | MOD-04 |
+| FR-13 | Dwukierunkowy zapis zwrotny korekt do CRM i ERP | Jako Specjalista ds. Rozliczeń (`ACT-01`) chciałbym wysyłać zatwierdzone korekty bezpośrednio do CRM i ERP, jednak funkcja jest wyłączona w v1.0 (`OUT-01`) z uwagi na ryzyko uszkodzenia danych produkcyjnych i odłożona do v2.0. | ACT-01 | Won't (v1.0) | PROC-02 | OUT-01 |
+| FR-14 | Automatyczne rozstrzyganie wyjątków modelami ML | Jako Specjalista ds. Rozliczeń (`ACT-01`) chciałbym, aby model uczenia maszynowego automatycznie rozstrzygał konflikty kwotowe, jednak w v1.0 obowiązuje deterministyczna logika reguł i decyzja człowieka (`OUT-04`). | ACT-01 | Won't (v1.0) | PROC-02 | OUT-04 |
 
 ### Kryteria akceptacji
 
-#### FR-01: [Tytuł]
+Kryteria dotyczą wszystkich wymagań o priorytecie `Must` (`FR-01` do `FR-07` oraz `FR-10`).
 
-- **Given** [stan początkowy, np. klient jest zalogowany i termin 12.03 10:00 ma wolne miejsca]
-- **When** [akcja, np. klient wybiera termin i klika „Rezerwuj”]
-- **Then** [oczekiwany wynik, np. system zapisuje rezerwację ze statusem NOWA i wysyła e-mail z numerem rezerwacji]
+#### FR-01: Ekstrakcja paczek danych z REST API CRM/ERP
 
-*Scenariusz błędu:*
+- **GWT-01 (ścieżka główna):**
+  - **Given** skonfigurowane połączenie z `ACT-04` w trybie read-only oraz ważny token uwierzytelniający API
+  - **When** harmonogram (`MOD-05`) lub `ACT-03` uruchamia sesję synchronizacji, a `ACT-04` zwraca `HTTP 200` z poprawnym ładunkiem
+  - **Then** system tworzy sesję ze statusem `URUCHOMIONA`, zapisuje pobraną paczkę do walidacji i nie wysyła żądań modyfikujących (`POST`/`PUT`/`PATCH`/`DELETE`) do `ACT-04`
+- **GWT-02 (scenariusz błędu tymczasowego):**
+  - **Given** aktywna sesja `URUCHOMIONA` z ustalonym limitem ponowień i skonfigurowanym czasem oczekiwania
+  - **When** `ACT-04` zwraca błąd `HTTP 5xx` lub przekracza timeout
+  - **Then** system ponawia żądanie z wykładniczym odstępem czasu (exponential backoff) wyłącznie do osiągnięcia limitu prób, a każdy nieudany odczyt zapisuje w logu sesji
+- **GWT-03 (scenariusz błędu stałego):**
+  - **Given** aktywna sesja `URUCHOMIONA` oraz brak dostępnego awaryjnego pliku CSV
+  - **When** `ACT-04` zwraca błąd stały (np. `HTTP 401` lub `HTTP 403`)
+  - **Then** system nie wykonuje ponowień, ustawia status sesji `ZAKONCZONA_BLEDEM`, zapisuje zdarzenie w rejestrze audytu i generuje alert dla `ACT-03`
 
-- **Given** [ ]
-- **When** [ ]
-- **Then** [ ]
+#### FR-02: Awaryjny import paczki danych z pliku CSV
 
-#### FR-02: [Tytuł]
+- **GWT-04 (ścieżka główna):**
+  - **Given** sesja `URUCHOMIONA`, w której odczyt z REST API nie powiódł się błędem stałym lub wyczerpał limit prób, oraz przygotowany plik CSV zgodny z nagłówkami źródła
+  - **When** system przełącza źródło na tryb awaryjny i `ACT-03` wskazuje (lub udostępnia) plik CSV
+  - **Then** system odczytuje rekordy z pliku CSV, oznacza źródło paczki jako `CSV` w metadanych sesji i przekazuje paczkę do walidacji schematu (`FR-03`)
+- **GWT-05 (scenariusz błędu):**
+  - **Given** sesja w trybie awaryjnego importu CSV
+  - **When** plik CSV jest pusty, ma nieprawidłowe kodowanie (inne niż UTF-8) lub brakuje w nim wymaganych kolumn nagłówka
+  - **Then** system odrzuca plik bez częściowego zapisu rekordów, ustawia status sesji `KWARANTANNA` (albo `ZAKONCZONA_BLEDEM` przy braku pliku) i rejestruje przyczynę w audycie
 
-- **Given** [ ]
-- **When** [ ]
-- **Then** [ ]
+#### FR-03: Walidacja schematu i kwarantanna błędnych paczek
+
+- **GWT-06 (ścieżka główna):**
+  - **Given** paczka danych pobrana z REST API lub CSV w sesji `URUCHOMIONA`
+  - **When** wszystkie pola wymagane, typy liczbowe, daty oraz identyfikatory kontrahentów spełniają zdefiniowany schemat walidacji
+  - **Then** system oznacza walidację jako pozytywną i przekazuje paczkę do silnika uzgadniania (`FR-04`)
+- **GWT-07 (scenariusz błędu):**
+  - **Given** paczka danych zawierająca błąd strukturalny (np. brak numeru dokumentu, błędny format NIP lub tekst zamiast kwoty)
+  - **When** walidator sprawdza schemat paczki
+  - **Then** system zatrzymuje przetwarzanie tej paczki, ustawia status sesji `KWARANTANNA`, nie zapisuje rekordów do tabel uzgodnionych danych, rejestruje listę błędów pól i wyświetla alert dla `ACT-03`
+
+#### FR-04: Wykrywanie duplikatów i niezgodności kwot lub statusów
+
+- **GWT-08 (ścieżka główna bez niezgodności):**
+  - **Given** zwalidowane paczki z CRM i ERP oraz aktywne reguły mapowania
+  - **When** wszystkie rekordy kontrahentów i dokumentów są jednoznaczne, a kwoty i statusy pokrywają się między źródłami
+  - **Then** system zapisuje uzgodnione rekordy, zamyka sesję ze statusem `ZAKONCZONA` i zapisuje wpis w rejestrze audytu
+- **GWT-09 (ścieżka z wykrytymi niezgodnościami):**
+  - **Given** zwalidowane paczki z CRM i ERP zawierające co najmniej jeden zduplikowany NIP lub różnicę kwoty/statusu dokumentu
+  - **When** silnik uzgadniania uruchamia reguły porównawcze
+  - **Then** system zapisuje poprawne rekordy, tworzy dla każdego konfliktu osobny wyjątek ze statusem `NOWA` (z wartościami z obu źródeł i kodem reguły), zamyka sesję ze statusem `ZAKONCZONA_Z_WYJATKAMI` i rejestruje podsumowanie w audycie
+
+#### FR-05: Przeglądanie i filtrowanie kolejki wyjątków
+
+- **GWT-10 (ścieżka główna):**
+  - **Given** użytkownik zalogowany z rolą `ACT-01`, `ACT-02` lub `ACT-03` oraz istniejące wyjątki w bazie
+  - **When** użytkownik otwiera kolejkę wyjątków, ustawia filtry (status `NOWA`, zakres dat, identyfikator sesji lub kontrahenta) i otwiera wybrany rekord
+  - **Then** system zwraca listę pasujących rekordów oraz wyświetla obok siebie wartości z CRM i ERP wraz ze statusem i regułą, która wygenerowała wyjątek
+- **GWT-11 (scenariusz błędu i braku wyników):**
+  - **Given** użytkownik z rolą `ACT-01`, `ACT-02` lub `ACT-03` w widoku kolejki wyjątków
+  - **When** użytkownik podaje odwrócony zakres dat (`data_od > data_do`) lub kryteria niepasujące do żadnego rekordu
+  - **Then** przy błędnym zakresie dat system zwraca komunikat walidacji (`HTTP 400`), a przy braku wyników wyświetla pustą listę z czytelną informacją bez błędu serwera
+
+#### FR-06: Zatwierdzanie lub odrzucanie korekty z uzasadnieniem
+
+- **GWT-12 (ścieżka główna):**
+  - **Given** użytkownik zalogowany jako `ACT-01` otwiera wyjątek o statusie `NOWA`
+  - **When** użytkownik wybiera decyzję „zatwierdź” albo „odrzuć”, wprowadza niepusty komentarz uzasadniający i potwierdza zapis
+  - **Then** system zmienia status wyjątku lokalnie na `ZATWIERDZONA` albo `ODRZUCONA` (bez zapisu w CRM/ERP zgodnie z `OUT-01`) i atomowo dodaje wpis do rejestru audytu (`FR-07`)
+- **GWT-13 (scenariusz błędu - brak uzasadnienia):**
+  - **Given** użytkownik zalogowany jako `ACT-01` obsługuje wyjątek o statusie `NOWA`
+  - **When** użytkownik próbuje zapisać decyzję z pustym komentarzem lub złożonym wyłącznie z białych znaków
+  - **Then** system odrzuca zapis (`HTTP 400`), wyświetla komunikat o wymaganym uzasadnieniu, pozostawia status `NOWA` i wraca do formularza decyzji
+- **GWT-14 (scenariusz błędu - brak uprawnień):**
+  - **Given** użytkownik zalogowany jako `ACT-02` lub `ACT-03` (brak uprawnienia edycji korekt według macierzy w sekcji 2.1)
+  - **When** użytkownik wysyła żądanie zatwierdzenia lub odrzucenia wyjątku
+  - **Then** system blokuje operację odpowiedzią `HTTP 403` (zgodną z formatem błędów RFC 9457), nie zmienia statusu wyjątku i loguje nieautoryzowaną próbę w rejestrze audytu
+- **GWT-15 (scenariusz błędu - konflikt statusu):**
+  - **Given** wyjątek, którego status został już zmieniony na `ZATWIERDZONA` lub `ODRZUCONA` (np. przez równoległą sesję innego operatora)
+  - **When** `ACT-01` próbuje zapisać kolejną decyzję dla tego samego wyjątku
+  - **Then** system blokuje zapis odpowiedzią `HTTP 409`, nie nadpisuje wcześniejszej decyzji i loguje próbę konfliktu
+
+#### FR-07: Niezmienny rejestr audytu decyzji i sesji
+
+- **GWT-16 (ścieżka główna):**
+  - **Given** zakończona sesja z `PROC-01` lub zapisana decyzja operatora z `FR-06`
+  - **When** `ACT-02` (lub `ACT-03`) odczytuje rejestr audytu, a `ACT-01` otwiera historię własnych działań
+  - **Then** system udostępnia niezmienne wpisy zawierające identyfikator zdarzenia, aktora/użytkownika, znacznik czasu (UTC), powiązaną sesję lub wyjątek, zmianę statusu oraz powód; `ACT-02` i `ACT-03` widzą pełny rejestr, a `ACT-01` wyłącznie wpisy własne
+- **GWT-17 (scenariusz błędu - próba modyfikacji lub dostępu poza uprawnieniami):**
+  - **Given** istniejące wpisy w rejestrze audytu
+  - **When** dowolny użytkownik próbuje zmodyfikować albo usunąć wpis audytu lub `ACT-01` próbuje pobrać wpisy audytowe innego użytkownika
+  - **Then** system odrzuca żądanie (`HTTP 403` lub `HTTP 405`), pozostawia rekord bez zmian i rejestruje próbę naruszenia integralności lub dostępu
+
+#### FR-10: Zarządzanie kontami użytkowników i egzekwowanie RBAC
+
+- **GWT-18 (ścieżka główna):**
+  - **Given** użytkownik zalogowany jako `ACT-03` w module administracji (`MOD-05`)
+  - **When** `ACT-03` tworzy konto użytkownika i przypisuje mu jedną z ról `ACT-01`, `ACT-02` lub `ACT-03`
+  - **Then** konto uzyskuje dostęp wyłącznie do operacji dozwolonych dla tej roli w macierzy uprawnień (sekcja 2.1), a zmiana uprawnień jest zapisywana w rejestrze audytu
+- **GWT-19 (scenariusz błędu):**
+  - **Given** użytkownik zalogowany jako `ACT-01` lub `ACT-02`
+  - **When** użytkownik próbuje otworzyć endpoint lub widok zarządzania kontami, rolami RBAC lub konfiguracji konektorów
+  - **Then** system odmawia dostępu kodem `HTTP 403`, nie zmienia konfiguracji i rejestruje próbę w audycie
 
 ## 2.4. Wymagania niefunkcjonalne (ISO/IEC 25010)
 
