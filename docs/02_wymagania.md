@@ -32,55 +32,80 @@ Legenda: `✔` pełny dostęp do operacji, `własne` dostęp ograniczony do wła
 
 ## 2.2. Modele procesów biznesowych
 
-<!--
-Każdy proces: ID, nazwa, wyzwalacz, aktorzy, ścieżka główna (happy path) + ≥ 1 ścieżka błędu/alternatywna.
-Tory (swimlanes) w Mermaid: subgraph na aktora. BPMN z innego narzędzia → źródło w docs/diagramy/, SVG w docs/img/.
-Wzorce: S08 — atlas diagramów.
--->
+### PROC-01: Automatyczna synchronizacja i walidacja danych z CRM i ERP
 
-### PROC-01: [Nazwa procesu, np. Rezerwacja terminu]
-
-**Wyzwalacz:** [ ] · **Aktorzy:** ACT-02, ACT-03 · **Powiązane wymagania:** FR-01, FR-02, FR-03
+**Wyzwalacz:** harmonogram zadań wsadowych (`MOD-05`) lub ręczne uruchomienie sesji przez Administratora Integracji (`ACT-03`). · **Aktorzy:** `ACT-03`, `ACT-04` · **Moduły i cele:** `MOD-01`, `MOD-02`, `MOD-04`, `MOD-05`; `CEL-02`, `CEL-03`; wyłączenie `OUT-01` · **Powiązane wymagania (planowane, do weryfikacji w sekcji 2.3):** `FR-01`, `FR-02`, `FR-03`, `FR-04`
 
 ```mermaid
 flowchart TD
-    subgraph K["Klient (ACT-02)"]
-        S([Start]) --> A1[Wybiera usługę i termin]
-        A1 --> A2[Potwierdza dane]
+    subgraph SYS["System ZAP-CRM-ERP (MOD-01, MOD-02, MOD-04)"]
+        S(["Start: harmonogram lub start ręczny"]) --> S1["Tworzy sesję (status: URUCHOMIONA)"]
+        S1 --> S2["Wysyła żądanie odczytu danych z REST API"]
     end
-    subgraph SYS["System"]
-        A2 --> B1{Termin wolny?}
-        B1 -- tak --> B2[Zapisuje rezerwację<br/>status: NOWA]
-        B1 -- nie --> B3[Wyświetla komunikat<br/>i proponuje inne terminy]
-        B3 --> A1
-        B2 --> B4[Wysyła potwierdzenie e-mail]
+    subgraph SRC["System CRM / ERP API (ACT-04)"]
+        S2 --> B1["Obsługuje żądanie odczytu API (read-only, OUT-01)"]
     end
-    subgraph P["Pracownik obsługi (ACT-03)"]
-        B4 --> C1{Akceptuje?}
-        C1 -- tak --> C2[Zatwierdza rezerwację]
-        C1 -- nie --> C3[Odrzuca z uzasadnieniem]
+    subgraph VAL["Walidacja i zapis (MOD-01, MOD-02, MOD-04)"]
+        B1 --> D1{"Odpowiedź HTTP 200?"}
+        D1 -- "nie" --> D2{"Błąd tymczasowy (timeout/5xx) i nie przekroczono limitu ponowień?"}
+        D2 -- "tak" --> S3["Odczekuje (exponential backoff)"]
+        S3 --> S2
+        D2 -- "nie" --> D3{"Dostępny awaryjny plik CSV?"}
+        D3 -- "tak" --> S4["Importuje paczkę z pliku CSV"]
+        D3 -- "nie" --> ERR1["Zapisuje błąd w audycie (status sesji: ZAKONCZONA_BLEDEM)"]
+        D1 -- "tak" --> S5["Waliduje schemat paczki danych"]
+        S4 --> S5
+        S5 --> D4{"Schemat poprawny?"}
+        D4 -- "nie" --> ERR2["Kieruje paczkę do kwarantanny (status sesji: KWARANTANNA)"]
+        D4 -- "tak" --> S6["Wykrywa duplikaty oraz różnice kwot i statusów"]
+        S6 --> D5{"Wykryto niezgodności?"}
+        D5 -- "tak" --> S7["Zapisuje poprawne rekordy i dodaje wyjątki (status wyjątku: NOWA)"]
+        D5 -- "nie" --> S8["Zapisuje uzgodnione rekordy"]
+        S7 --> S9["Zamyka sesję i zapisuje log (status: ZAKONCZONA_Z_WYJATKAMI)"]
+        S8 --> S10["Zamyka sesję i zapisuje log (status: ZAKONCZONA)"]
     end
-    C2 --> E([Koniec])
-    C3 --> E
+    subgraph ADM["Administrator Integracji (ACT-03)"]
+        ERR1 --> A1["Otrzymuje alert i weryfikuje źródło, klucz API lub plik"]
+        ERR2 --> A1
+    end
+    A1 --> E(["Koniec"])
+    S9 --> E
+    S10 --> E
 ```
 
-**Opis:** [1–3 zdania: co pokazuje diagram, jakie są ścieżki błędów]
+**Opis:** Diagram przedstawia wsadowe pobieranie danych kontrahentów i dokumentów z systemów źródłowych w trybie wyłącznie do odczytu (`OUT-01`), walidację schematu oraz wykrywanie duplikatów i niezgodności. Ścieżki błędów obejmują: wykładnicze ponowienie (`backoff`) wyłącznie dla błędów tymczasowych (timeout/5xx), pominięcie ponowień przy błędach stałych (np. HTTP 401/403) z przejściem do awaryjnego pliku CSV albo statusem `ZAKONCZONA_BLEDEM`, oraz skierowanie niepoprawnej strukturalnie paczki do kwarantanny (`KWARANTANNA`) wraz z alertem dla `ACT-03`.
 
-### PROC-02: [Nazwa procesu]
+### PROC-02: Ręczna obsługa rozbieżności i kontrola audytowa
 
-**Wyzwalacz:** [ ] · **Aktorzy:** [ ] · **Powiązane wymagania:** [ ]
+**Wyzwalacz:** pojawienie się wyjątku ze statusem `NOWA` w kolejce rozbieżności (wynik `PROC-01`) i otwarcie panelu przez Specjalistę ds. Rozliczeń (`ACT-01`). · **Aktorzy:** `ACT-01`, `ACT-02` · **Moduły i cele:** `MOD-03`, `MOD-04`; `CEL-01`, `CEL-03`; wyłączenia `OUT-01`, `OUT-04` · **Powiązane wymagania (planowane, do weryfikacji w sekcji 2.3):** `FR-05`, `FR-06`, `FR-07`, `FR-08`
 
 ```mermaid
 flowchart TD
-    S([Start]) --> A[Krok 1]
-    A --> D{Warunek?}
-    D -- tak --> B[Krok 2]
-    D -- nie --> X[Obsługa błędu]
-    B --> E([Koniec])
-    X --> E
+    subgraph SP["Specjalista ds. Rozliczeń (ACT-01)"]
+        S(["Start: wyjątek NOWA w kolejce"]) --> P1["Filtruje kolejkę wyjątków i otwiera rekord"]
+        P1 --> P2["Porównuje dane CRM i ERP oraz ocenia różnicę"]
+        P2 --> P3["Wybiera decyzję i wpisuje komentarz"]
+    end
+    subgraph SYS["System ZAP-CRM-ERP (MOD-03, MOD-04)"]
+        P3 --> V0{"Uprawnienie ACT-01 i status NOWA?"}
+        V0 -- "nie" --> ERR1["Blokuje zapis (HTTP 403 lub 409) i loguje próbę"]
+        V0 -- "tak" --> V1{"Podano wymagany komentarz?"}
+        V1 -- "nie" --> ERR2["Odrzuca zapis i wyświetla komunikat błędu"]
+        ERR2 --> P3
+        V1 -- "tak" --> D1{"Rodzaj decyzji?"}
+        D1 -- "zatwierdź" --> R1["Zapisuje korektę lokalnie (status: ZATWIERDZONA, bez zapisu w CRM/ERP, OUT-01)"]
+        D1 -- "odrzuć" --> R2["Zapisuje odrzucenie lokalnie (status: ODRZUCONA)"]
+        R1 --> R3["Dodaje niezmienny wpis audytu (kto, kiedy, powód, CEL-03)"]
+        R2 --> R3
+    end
+    subgraph AUD["Audytor / Kontroler Finansowy (ACT-02)"]
+        R3 --> AU1["Przegląda historię decyzji i eksportuje raport (odczyt)"]
+    end
+    ERR1 --> E(["Koniec"])
+    AU1 --> E
 ```
 
-**Opis:** [ ]
+**Opis:** Diagram obrazuje deterministyczną, wykonywaną przez człowieka obsługę wyjątków w panelu webowym (`OUT-04`) wraz z lokalnym zapisem decyzji (`OUT-01`, brak zapisu zwrotnego do CRM/ERP) oraz późniejszym odczytem śladu audytowego przez `ACT-02` (`CEL-03`). Ścieżki błędów obejmują blokadę nieuprawnionej lub równoległej zmiany tego samego rekordu (HTTP 403/409 z logowaniem próby) oraz odrzucenie decyzji bez wymaganego uzasadnienia z powrotem do formularza.
 
 ## 2.3. Wymagania funkcjonalne (User Stories)
 
