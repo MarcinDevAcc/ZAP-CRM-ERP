@@ -53,7 +53,7 @@
 | ID | Rodzaj | Treść | Status |
 |---|---|---|---|
 | ZAL-01 | założenie | Wszystkie dane używane w dokumentacji i przyszłym środowisku testowym są fikcyjne lub zanonimizowane. | potwierdzone |
-| ZAL-02 | założenie | Systemy źródłowe CRM i ERP udostępniają REST API z autoryzacją tokenową oraz umożliwiają awaryjny eksport CSV. | do potwierdzenia z Zamawiającym (Issue #2) |
+| ZAL-02 | założenie | Systemy źródłowe CRM i ERP udostępniają REST API z autoryzacją tokenową oraz umożliwiają awaryjny eksport CSV. | do potwierdzenia z Zamawiającym |
 | OGR-01 | ograniczenie | Przetwarzanie i kopie zapasowe danych osobowych odbywają się wyłącznie w regionie Unii Europejskiej (zgodność z RODO). | potwierdzone |
 | OGR-02 | ograniczenie | W semestrze zimowym (cz. 1 przedmiotu) powstaje wyłącznie kompletna dokumentacja projektowa w Markdown i diagramy Mermaid, bez implementacji kodu aplikacji. | potwierdzone |
 

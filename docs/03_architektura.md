@@ -19,7 +19,7 @@ flowchart TB
     act03 -- "Zarządza kontami, regułami, uruchamia sesje, wgrywa CSV<br/>[HTTPS]" --> sys
     sys -- "Pobiera dane źródłowe (read-only, OUT-01)<br/>[REST GET / HTTPS]" --> act04
     sys -. "Wysyła alerty o błędach i kwarantannie (FR-12, Could)<br/>[SMTP / HTTPS]" .-> notify
-    sys -. "Archiwizuje kopie pełne i WAL (koncepcja, rozdz. 5.3)<br/>[S3 API / HTTPS]" .-> backup_s3
+    sys -. "Archiwizuje kopie pełne i WAL (koncepcja, rozdz. 5.4)<br/>[S3 API / HTTPS]" .-> backup_s3
 
     classDef person fill:#08427b,color:#fff,stroke:#052e56
     classDef system fill:#1168bd,color:#fff,stroke:#0b4884
@@ -28,6 +28,8 @@ flowchart TB
     class sys system
     class act04,notify,backup_s3 external
 ```
+
+**Opis:** System `ZAP-CRM-ERP` udostępnia panel webowy wyłącznie dla trzech wewnętrznych ról ludzkich (`ACT-01` Specjalista ds. Rozliczeń, `ACT-02` Audytor / Kontroler Finansowy, `ACT-03` Administrator Integracji), zdefiniowanych w rozdziale 2.1. Po stronie wejścia system pobiera paczki kontrahentów i dokumentów z zewnętrznych systemów CRM i ERP (`ACT-04`) w trybie ściśle tylko do odczytu (`OUT-01`, brak zapisu zwrotnego). W razie niedostępności API albo błędu stałego `HTTP 401`/`403` `ACT-03` wgrywa przez panel awaryjny plik CSV w UTF-8 (`FR-02`). Zależność `ZAL-02` (dostępność tokenowego REST API i awaryjnego eksportu CSV w systemach źródłowych) pozostaje do potwierdzenia z Zamawiającym. Połączenia przerywane oznaczają integracje opcjonalne lub infrastrukturalne: zewnętrzną bramkę alertów dla wymagania `FR-12` o priorytecie `Could` oraz docelowy magazyn S3-compatible w drugiej lokalizacji na terenie UE dla kopii zapasowych (`OGR-01`, `NFR-05`, koncepcja do rozdz. 5.4).
 
 ## 3.2. Architektura komponentowa - C4 Container
 
@@ -56,7 +58,7 @@ flowchart TB
     worker -- "Odbiór zleceń, zapis wyników, blokady<br/>[SQL / TCP 5432]" --> db
     worker -- "Odczyt danych (read-only, OUT-01)<br/>[REST GET / HTTPS]" --> act04
     worker -. "Wysyła alerty (opcjonalnie, FR-12)<br/>[SMTP / HTTPS]" .-> notify
-    db -. "Archiwizacja WAL i kopia dobowa<br/>(koncepcja, rozdz. 5.3) [S3 API / HTTPS]" .-> backup_s3
+    db -. "Archiwizacja WAL i kopia dobowa<br/>(koncepcja, rozdz. 5.4) [S3 API / HTTPS]" .-> backup_s3
 
     classDef person fill:#08427b,color:#fff,stroke:#052e56
     classDef container fill:#438dd5,color:#fff,stroke:#2e6295
@@ -101,7 +103,7 @@ Zestawienie odzwierciedla stabilne wydania bibliotek zweryfikowane w decyzjach `
 | Przetwarzanie wsadowe i ekstrakcja | Proces `worker` + `APScheduler 3.11.3` (`<4`) + `httpx 0.29.0` (tylko `GET`) + moduł stdlib `csv` | Izoluje partię 10 000 rekordów (<= 5 min, `NFR-02`) od panelu webowego (`NFR-01`); blokada metod innych niż `GET` wymusza `OUT-01`; obsługuje ponowienia `timeout`/`5xx`, CSV UTF-8 (`FR-02`, `ZAL-02`), strefę `UTC` i czyszczenie kwarantanny po 30 dniach (`NFR-04`). | Celery + Redis/RabbitMQ; webhooki push / `BackgroundTasks`; `APScheduler 4.0.0a6`; `httpx 1.0` (`dev`) | [ADR-004](adr/ADR-004-przetwarzanie-wsadowe-i-ekstrakcja.md) |
 | Protokoły i formaty | `REST + JSON` (OpenAPI 3), błędy `application/problem+json` (`RFC 9457`), CSV UTF-8, `TLS 1.2+` / `HTTPS` | Spójne błędy REST API (`NFR-07`), szyfrowana komunikacja (`NFR-03`), zgodność z awaryjnym importem i eksportem (`FR-02`, `FR-08`, `ZAL-02`). | GraphQL, gRPC | [ADR-001](adr/ADR-001-styl-architektury-i-stos.md), [ADR-004](adr/ADR-004-przetwarzanie-wsadowe-i-ekstrakcja.md) |
 | Reverse proxy i uruchomienie | `Caddy 2.11` (`2.11.9`) + `Docker Compose` (`caddy`, `app`, `worker`, `db`) | Automatyczne `TLS 1.2+` i nagłówki bezpieczeństwa (`NFR-03`); uruchomienie z czystego klonu repozytorium bez ręcznej instalacji zależności (`NFR-08`). | Nginx + Certbot; uruchamianie bez kontenerów | [ADR-001](adr/ADR-001-styl-architektury-i-stos.md) |
-| Hosting i kopie zapasowe | VPS w regionie UE + dobowa kopia pełna i ciągły `WAL` do storage S3-compatible w drugiej lokalizacji UE (np. `pgBackRest` lub `wal-g`, koncepcja do rozdz. 5.3) | Przetwarzanie i kopie wyłącznie w UE (`OGR-01`), odzyskiwanie `RPO <= 15 min` i `RTO <= 2 h`, dostępność >= 99,5% (`NFR-05`). | Pojedynczy dysk bez drugiej lokalizacji; regiony spoza UE | [ADR-002](adr/ADR-002-relacyjna-baza-danych.md) |
+| Hosting i kopie zapasowe | VPS w regionie UE + dobowa kopia pełna i ciągły `WAL` do storage S3-compatible w drugiej lokalizacji UE (np. `pgBackRest` lub `wal-g`, koncepcja do rozdz. 5.4) | Przetwarzanie i kopie wyłącznie w UE (`OGR-01`), odzyskiwanie `RPO <= 15 min` i `RTO <= 2 h`, dostępność >= 99,5% (`NFR-05`). | Pojedynczy dysk bez drugiej lokalizacji; regiony spoza UE | [ADR-002](adr/ADR-002-relacyjna-baza-danych.md) |
 | Testy (cz. 2 projektu) | `pytest` + `pytest-cov` + `TestClient` (`httpx`) | Pokrycie testami jednostkowymi i integracyjnymi >= 70% dla `MOD-02` i `FR-10` oraz testy kontraktowe `RFC 9457` (`NFR-07`). | `unittest` | [ADR-001](adr/ADR-001-styl-architektury-i-stos.md) |
 
 ## 3.4. Kluczowe decyzje architektoniczne (ADR)
