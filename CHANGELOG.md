@@ -2,20 +2,34 @@
 
 Format: każda wersja odpowiada tagowi Git i GitHub Release. Najnowsza na górze.
 
-## [v1.0] — RRRR-MM-DD — wersja do odbioru
-- …
+## [1.0] - do ustalenia (planowane)
 
-## [v0.9] — RRRR-MM-DD — kandydat do odbioru (rozdz. 1–6)
-- …
+### Planowane
+- Poprawki po komisji próbnej i końcowej weryfikacji spójności.
+- Finalny plik PDF Zwartego Dokumentu jako załącznik GitHub Release `v1.0`.
+- Załączniki odbiorowe w `docs/zalaczniki/`: `prezentacja.pdf` i `protokol_odbioru.md`.
+
+## [0.9] - w przygotowaniu (plan: 2027-01-28)
+
+### Dodano
+- `docs/adr/ADR-001-styl-architektury-i-stos.md` .. `ADR-004-przetwarzanie-wsadowe-i-ekstrakcja.md` oraz rejestr `docs/adr/README.md` z datą `2026-12-21` (PR #16, Closes #15).
+- `docs/03_architektura.md`: architektura C4 (Context, Container) i stos technologiczny (2026-12-21, PR #18, Closes #17).
+- `docs/04_dane_i_logika.md`: model ERD (10 tabel PostgreSQL 18, w tym `IMPORT_CSV_STAGING`), diagramy sekwencji `SEQ-01` i `SEQ-02` oraz specyfikacja REST API z obsługą błędów RFC 9457 (2026-12-21, PR #21, Closes #20).
+- `docs/05_bezpieczenstwo_eksploatacja.md`: uwierzytelnianie sesyjne (`Argon2id`, CSRF, `ADR-003`), macierz RBAC dla `API-01..API-15`, analiza RODO, środowiska w UE (`OGR-01`), polityka kopii zapasowych oraz scenariusze awaryjne `DR-01..DR-03` (`NFR-05`) (2026-12-22, PR #25, Closes #24).
+
+### Zmieniono
+- `docs/02_wymagania.md`: aktualizacja powiązanych wymagań `FR` w metadanych `PROC-01` i `PROC-02` w sekcji 2.2 (2026-12-18, PR #14, Closes #13).
+- `docs/06_macierz_sledzenia.md`: powiązania wymagań `FR-01..FR-14` i `NFR-01..NFR-08` z architekturą, tabelami ERD, diagramami sekwencji, `API-01..API-15` oraz sekcjami `5.1..5.4`; kontrola pokrycia zaktualizowana do `8 / 8` dla `FR Must` i `8 / 8` dla `NFR` (PR #21, #23, #25).
+- `docs/00_zwarty_dokument.md`, `docs/diagramy/README.md`, `docs/zalaczniki/README.md`, `CHANGELOG.md`: usunięcie pozostałości szablonu i wyrównanie metadanych pod bramkę `v0.9`.
+
+### Poprawiono
+- `docs/01_karta_projektu.md` i `docs/03_architektura.md`: korekta odwołań z `rozdz. 5.3` na `rozdz. 5.4`, uzupełnienie opisu pod diagramem C4 Context i usunięcie nieaktualnego odsyłacza `(Issue #2)` przy `ZAL-02` (2026-12-21, PR #19).
+- `docs/02_wymagania.md`, `docs/04_dane_i_logika.md`, `docs/06_macierz_sledzenia.md`: ujednolicenie macierzy RBAC, kontraktów API (`API-01..API-15`) i retencji CSV (2026-12-22, PR #23, Closes #22).
+- `docs/02_wymagania.md`: przywrócenie tabeli aktorów `ACT-01..ACT-04` w sekcji 2.1 i usunięcie zdublowanej 6-wierszowej macierzy uprawnień (2026-12-22, PR #25, Closes #24).
 
 ## [0.5] - 2026-12-18
+
 ### Dodano
 - `docs/02_wymagania.md`: wymagania funkcjonalne `FR-01..FR-14` w formacie User Stories z priorytetami MoSCoW oraz kryteria akceptacji Given/When/Then (`GWT-01..GWT-19`) dla wszystkich wymagań `Must` (rozdz. `2.3`, `#8`).
 - `docs/02_wymagania.md`: 8 mierzalnych wymagań niefunkcjonalnych `NFR-01..NFR-08` z 6 charakterystyk normy ISO/IEC 25010:2023 (rozdz. `2.4`, `#10`).
 - `docs/06_macierz_sledzenia.md`: zaktualizowano sekcje `6.1`, `6.2` oraz `6.3` matrycy śledzenia wymagań.
-
-## [v0.1] — RRRR-MM-DD — Zjazd 1
-- chore: utworzono repozytorium z szablonu przedmiotu
-- docs: skład zespołu w README
-- docs: karta projektu v0.1 (cel, In/Out-of-Scope)
-- docs: pierwsze User Stories (FR-01…FR-05, Must)

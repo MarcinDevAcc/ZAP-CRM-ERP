@@ -18,7 +18,6 @@ Makiety nie są obowiązkowe, ale są **mile widziane**: mogą podnieść ocenę
 
 | ID | Ekran | Aktor | Realizuje wymagania | Proces / sekwencja | Plik |
 |---|---|---|---|---|---|
-| UI-01 | [np. Wybór terminu] | ACT-02 | FR-01, FR-02 | PROC-01, SEQ-01 | [ui-01-wybor-terminu.png](ui-01-wybor-terminu.png) |
-| UI-02 | [ ] | [ ] | [ ] | [ ] | [ ] |
+| brak | Brak załączonych makiet PNG na etapie kandydata `v0.9` (makiety są opcjonalne; do ewentualnego uzupełnienia przed `v1.0` np. dla `FR-02`, `FR-05`, `FR-06`) | — | — | — | — |
 
 Dla każdego ekranu opisz krótko stany: pusty, błąd, sukces, a także to, co dzieje się po głównej akcji.

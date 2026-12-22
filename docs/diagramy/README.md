@@ -19,4 +19,4 @@ Domyślnie diagramy tworzymy w **Mermaid** bezpośrednio w plikach rozdziałów.
 
 | ID diagramu | Plik źródłowy | Eksport | Rozdział |
 |---|---|---|---|
-| [ ] | [ ] | [ ] | [ ] |
+| brak | — | — | Wszystkie diagramy (`PROC-01..PROC-02`, C4 Context/Container, ERD, `SEQ-01..SEQ-02`) zapisano bezpośrednio w składni Mermaid w plikach `docs/02_wymagania.md`, `docs/03_architektura.md` i `docs/04_dane_i_logika.md` |

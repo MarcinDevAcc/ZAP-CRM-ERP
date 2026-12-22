@@ -1,37 +1,27 @@
-# PROJEKT SYSTEMU INFORMATYCZNEGO: [NAZWA SYSTEMU]
+# PROJEKT SYSTEMU INFORMATYCZNEGO: ZAP-CRM-ERP (System Uzgadniania Danych i Rozliczeń CRM i ERP)
 
-**Dokumentacja Projektowa Techniczna** | Wersja: [1.0] | Data: [RRRR-MM-DD]
+**Dokumentacja Projektowa Techniczna** | Wersja: 0.9 (wersja robocza) | Data: 2026-12-22
 
-**Zespół Wykonawczy:** [Nazwa/Numer Zespołu] | **Grupa:** [G1/G2] | **Repozytorium:** [https://github.com/…/ZAP-NazwaZespolu]
+**Zespół Wykonawczy:** realizacja jednoosobowa — Marcin Wójtowicz (`@MarcinDevAcc`) | **Grupa:** G2 | **Repozytorium:** https://github.com/MarcinDevAcc/ZAP-CRM-ERP
 
-**Zamawiający:** [Organizacja z opisu tematu] (w roli Zamawiającego: prowadzący zajęcia)
+**Zamawiający:** Dział Finansów i Rozliczeń oraz Dział IT średniego przedsiębiorstwa B2B (w roli Zamawiającego: prowadzący zajęcia)
 **Przedmiot:** Zaawansowany projekt zespołowy cz. 1
 
 | Rola | Imię i nazwisko |
 |---|---|
-| Project Manager | [ ] |
-| Analityk Biznesowy | [ ] |
-| Architekt Systemu | [ ] |
-| Projektant Danych i Bezpieczeństwa | [ ] |
-| QA / Tech Writer | [ ] |
-
-<!--
-Ten plik służy dwóm celom:
-1) na GitHubie — strona tytułowa, historia zmian i spis treści z linkami do rozdziałów,
-2) w VS Code z rozszerzeniem "Markdown Preview Enhanced" (MPE) — scalenie wszystkich rozdziałów do jednego PDF.
-   Dyrektywy @import na końcu pliku działają TYLKO w MPE; na GitHubie wyświetlą się jako zwykły tekst — to zamierzone.
-   Eksport: podgląd MPE → prawy przycisk → Export → Chrome (Puppeteer) → PDF. Szczegóły: G03, rozdz. 7.
-PDF NIE jest commitowany (.gitignore) — dołączamy go do GitHub Release v1.0.
--->
+| Project Manager | Marcin Wójtowicz (`@MarcinDevAcc`) |
+| Analityk Biznesowy | Marcin Wójtowicz (`@MarcinDevAcc`) |
+| Architekt Systemu | Marcin Wójtowicz (`@MarcinDevAcc`) |
+| Projektant Danych i Bezpieczeństwa | Marcin Wójtowicz (`@MarcinDevAcc`) |
+| QA / Tech Writer | Marcin Wójtowicz (`@MarcinDevAcc`) |
 
 ## Historia zmian
 
-| Wersja | Data | Autor(zy) | Zakres zmian | Recenzent |
+| Wersja | Data | Autor(zy) | Zakres zmian | Recenzent / status |
 |---|---|---|---|---|
-| 0.1 | [ ] | [ ] | Karta projektu v0.1, pierwsze User Stories | [ ] |
-| 0.5 | [ ] | [ ] | Rozdz. 1–2 kompletne | [ ] |
-| 0.9 | [ ] | [ ] | Rozdz. 3–6, poprawki po przeglądzie v0.5 | [ ] |
-| 1.0 | [ ] | [ ] | Wersja do odbioru, poprawki po recenzji krzyżowej i autokontroli | [ ] |
+| 0.5 | 2026-12-18 | Marcin Wójtowicz | Rozdz. 1–2 kompletne (`ACT-01..ACT-04`, `PROC-01..PROC-02`, `FR-01..FR-14`, `GWT-01..GWT-19`, `NFR-01..NFR-08`), wstępna macierz śledzenia (6.1–6.3) | brak recenzenta (tag `v0.5`, `dbc18ab`, PR #1–#12) |
+| 0.9 | w przygotowaniu (plan: 2027-01-28) | Marcin Wójtowicz | Rozdz. 3–6, decyzje `ADR-001..ADR-004`, korekty spójności po `v0.5` (PR #14, #19, #23) oraz naprawa sekcji 2.1 (PR #25) | Kandydat do odbioru (bez tagu `v0.9`) |
+| 1.0 | do ustalenia | Marcin Wójtowicz | Planowane wydanie odbiorowe po weryfikacji końcowej, ewentualnych poprawkach oraz dołączeniu `prezentacja.pdf` i `protokol_odbioru.md` | Planowane (bez tagu `v1.0`) |
 
 ## Spis treści
 
@@ -42,11 +32,9 @@ PDF NIE jest commitowany (.gitignore) — dołączamy go do GitHub Release v1.0.
 5. [Bezpieczeństwo, Infrastruktura i Eksploatacja](05_bezpieczenstwo_eksploatacja.md)
 6. [Matryca Śledzenia Wymagań (Traceability Matrix)](06_macierz_sledzenia.md)
 
-Załączniki: [Rejestr decyzji architektonicznych (ADR)](adr/README.md) · [Makiety (opcjonalnie)](zalaczniki/README.md)
+Załączniki: [Rejestr decyzji architektonicznych (ADR)](adr/README.md) · [Makiety (opcjonalnie)](zalaczniki/README.md) · Załącznik B: Recenzje i odbiór
 
 <div style="page-break-after: always;"></div>
-
-<!-- ===== Scalenie rozdziałów do PDF (Markdown Preview Enhanced) ===== -->
 
 @import "01_karta_projektu.md"
 
@@ -76,10 +64,13 @@ Załączniki: [Rejestr decyzji architektonicznych (ADR)](adr/README.md) · [Maki
 
 @import "adr/README.md"
 
-<!-- Dopisz poniżej (poza komentarzem, od początku linii) dyrektywę dla każdego utworzonego ADR, np. @import "adr/ADR-001-styl-architektury.md" -->
+@import "adr/ADR-001-styl-architektury-i-stos.md"
+@import "adr/ADR-002-relacyjna-baza-danych.md"
+@import "adr/ADR-003-uwierzytelnianie-i-rbac.md"
+@import "adr/ADR-004-przetwarzanie-wsadowe-i-ekstrakcja.md"
 
-<!-- Opcjonalnie — makiety: dopisz poniżej (poza komentarzem, od początku linii) @import "zalaczniki/README.md" -->
+<div style="page-break-after: always;"></div>
 
 ## Załącznik B. Recenzje i odbiór
 
-Rejestr uwag z recenzji krzyżowej i od Zamawiającego: Issues z etykietami `recenzja`, `uwaga-prowadzacego` i `uwaga-odbioru` w repozytorium. Protokół zdawczo-odbiorczy: `zalaczniki/protokol_odbioru.md`, zaakceptowany na sesji odbiorczej w PR nr [#… — uzupełnia PM].
+Rejestr uwag z recenzji krzyżowej i od Zamawiającego: Issues z etykietami `recenzja`, `uwaga-prowadzacego` i `uwaga-odbioru` w repozytorium. Protokół zdawczo-odbiorczy: `zalaczniki/protokol_odbioru.md` (planowane do dołączenia i akceptacji na sesji odbiorczej przed wydaniem `v1.0`).
