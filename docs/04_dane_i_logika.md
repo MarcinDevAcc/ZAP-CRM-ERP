@@ -47,6 +47,7 @@ erDiagram
         varchar kod UK
         varchar adres_bazowy
         varchar harmonogram_cron
+        jsonb reguly_mapowania
         boolean aktywny
         timestamptz zaktualizowano_w
     }
@@ -67,6 +68,7 @@ erDiagram
         text zawartosc_utf8
         varchar suma_sha256
         varchar status
+        timestamptz retencja_do
         timestamptz utworzono_w
         timestamptz przetworzono_w
     }
@@ -96,6 +98,7 @@ erDiagram
         bigint zlecenie_id FK
         bigint rozstrzygnal_id FK
         varchar typ_rozbieznosci
+        varchar kod_reguly
         varchar klucz_biznesowy
         jsonb wartosc_crm
         jsonb wartosc_erp
@@ -171,6 +174,7 @@ erDiagram
 | kod | VARCHAR(32) | tak | UK, `{CRM, ERP}` | Identyfikator systemu źródłowego |
 | adres_bazowy | VARCHAR(512) | tak | HTTPS (`NFR-03`) | Adres bazowy REST API |
 | harmonogram_cron | VARCHAR(64) | tak | poprawny wyraz cron | Harmonogram dla `APScheduler` |
+| reguly_mapowania | JSONB | tak | domyślnie `'{}'`, poprawny obiekt JSON | Mapowanie pól źródłowych na schemat kanoniczny (`FR-09`) |
 | aktywny | BOOLEAN | tak | domyślnie `true` | Czy harmonogram jest włączony |
 | zaktualizowano_w | TIMESTAMPTZ | tak | domyślnie `now()` | Ostatnia zmiana konfiguracji |
 
@@ -205,10 +209,11 @@ erDiagram
 | zawartosc_utf8 | TEXT | tak | niepuste, limit rozmiaru w `app` | Surowa treść CSV (UTF-8) |
 | suma_sha256 | VARCHAR(64) | tak | hex SHA-256 | Integralność paczki |
 | status | VARCHAR(24) | tak | `{OCZEKUJE, PRZETWORZONO, BLAD}` | Stan odbioru przez `worker` |
+| retencja_do | TIMESTAMPTZ | tak | `utworzono_w + interval '30 days'`, indeks | Termin usunięcia surowego pliku (`NFR-04`) |
 | utworzono_w | TIMESTAMPTZ | tak | domyślnie `now()` | Moment wgrania |
 | przetworzono_w | TIMESTAMPTZ | nie | `>= utworzono_w` | Moment zakończenia importu |
 
-**Reguły integralności:** `worker` pobiera oczekujące wpisy atomowo przez `SELECT ... FOR UPDATE SKIP LOCKED`, aby uniknąć podwójnego przetworzenia.
+**Reguły integralności:** `worker` pobiera oczekujące wpisy atomowo przez `SELECT ... FOR UPDATE SKIP LOCKED`, aby uniknąć podwójnego przetworzenia. Zadanie czyszczące `worker` usuwa wpisy po przekroczeniu `retencja_do` (30 dni, spójnie z `KWARANTANNA_PACZKI` i `NFR-04`).
 
 #### Encja: `KWARANTANNA_PACZKI`
 
@@ -255,6 +260,7 @@ erDiagram
 | zlecenie_id | BIGINT | tak | FK → `ZLECENIE_SYNCHRONIZACJI.id` | Sesja, która utworzyła wyjątek |
 | rozstrzygnal_id | BIGINT | nie | FK → `UZYTKOWNIK.id` | Operator (`ACT-01`) |
 | typ_rozbieznosci | VARCHAR(32) | tak | `{DUPLIKAT, ROZNICA_KWOTY, ROZNICA_STATUSU}` | Klasa wyjątku |
+| kod_reguly | VARCHAR(32) | tak | niepusty, np. `REG_DUP_NIP` | Kod reguły porównawczej (`GWT-09`, `GWT-10`) |
 | klucz_biznesowy | VARCHAR(128) | tak | indeks | Klucz dopasowania (np. NIP + nr dok.) |
 | wartosc_crm | JSONB | nie | migawka CRM | Stan w systemie CRM |
 | wartosc_erp | JSONB | nie | migawka ERP | Stan w systemie ERP |
@@ -265,7 +271,7 @@ erDiagram
 | utworzono_w | TIMESTAMPTZ | tak | domyślnie `now()` | Moment utworzenia |
 | rozstrzygnieto_w | TIMESTAMPTZ | nie | wymagany gdy status != `NOWA` | Moment decyzji |
 
-**Reguły integralności:** Ograniczenie `CHECK` wymusza niepusty `komentarz_decyzji` i `rozstrzygnieto_w` dla statusów `ZATWIERDZONA` oraz `ODRZUCONA`. Indeks `(status, utworzono_w DESC)` wspiera kolejkowanie i filtrowanie (`NFR-01`).
+**Reguły integralności:** Ograniczenie `CHECK` wymusza niepusty `komentarz_decyzji` i `rozstrzygnieto_w` dla statusów `ZATWIERDZONA` oraz `ODRZUCONA`. Indeksy `(status, utworzono_w DESC)`, `(zlecenie_id)` oraz `(typ_rozbieznosci)` wspierają filtrowanie kolejki wyjątków (`FR-05`, `NFR-01`).
 
 #### Encja: `LOG_AUDYTU`
 
@@ -276,12 +282,12 @@ erDiagram
 | id | BIGINT | tak | PK, IDENTITY | Kolejny numer wpisu |
 | zlecenie_id | BIGINT | nie | FK → `ZLECENIE_SYNCHRONIZACJI.id` | Powiązana sesja |
 | wyjatek_id | BIGINT | nie | FK → `WYJATEK_ROZBIEZNOSCI.id` | Powiązany wyjątek |
-| uzytkownik_id | BIGINT | nie | FK → `UZYTKOWNIK.id` | NULL dla procesu `worker` |
+| uzytkownik_id | BIGINT | nie | FK → `UZYTKOWNIK.id` | NULL dla procesu `worker` oraz nieudanych prób uwierzytelniania bez sesji (`HTTP 401`) |
 | zdarzenie | VARCHAR(64) | tak | np. `WYJATEK_ZATWIERDZONY`, `HTTP_403` | Kod zdarzenia audytowego |
 | szczegoly | JSONB | tak | bez haseł i tokenów | Kontekst zdarzenia |
 | utworzono_w | TIMESTAMPTZ | tak | domyślnie `now()`, indeks | Czas zdarzenia (UTC) |
 
-**Reguły integralności:** Rola bazodanowa aplikacji posiada wyłącznie uprawnienia `INSERT` i `SELECT` (brak `UPDATE` i `DELETE`). Minimalna retencja wynosi 5 lat (`NFR-04`).
+**Reguły integralności:** Rola bazodanowa aplikacji posiada wyłącznie uprawnienia `INSERT` i `SELECT` (brak `UPDATE` i `DELETE`). Minimalna retencja wynosi 5 lat (`NFR-04`); usuwanie wpisów starszych niż 5 lat realizuje osobna procedura administracyjna (partycjonowanie roczne po `utworzono_w` i usuwanie/archiwizacja partycji przez rolę DBA, nie rolę aplikacji).
 
 ## 4.2. Projekt przepływów danych: diagramy sekwencji
 
@@ -367,7 +373,7 @@ sequenceDiagram
 
 ```json
 {
-  "type": "[https://zap-crm-erp.local/bledy/konflikt-wersji](https://zap-crm-erp.local/bledy/konflikt-wersji)",
+  "type": "https://zap-crm-erp.local/bledy/konflikt-wersji",
   "title": "Konflikt wersji rekordu",
   "status": 409,
   "detail": "Wyjątek został już rozstrzygnięty lub zmodyfikowany przez innego użytkownika.",
@@ -385,13 +391,19 @@ sequenceDiagram
 | API-04 | POST | `/api/v1/synchronizacje/csv` | Wgranie awaryjnego pliku CSV UTF-8 (`multipart/form-data`) | ACT-03 | FR-02 | 202, 400, 401, 403, 413 |
 | API-05 | GET | `/api/v1/synchronizacje` | Lista sesji i wskaźników KPI (paginacja) | ACT-01, ACT-02, ACT-03 | FR-11 | 200, 401 |
 | API-06 | GET | `/api/v1/kwarantanna` | Lista paczek w kwarantannie (z `retencja_do`) | ACT-03 | FR-03 | 200, 401, 403 |
-| API-07 | GET | `/api/v1/wyjatki?status={s}&strona={n}` | Filtrowana lista wyjątków z paginacją | ACT-01, ACT-02 | FR-05 | 200, 400, 401, 403 |
+| API-07 | GET | `/api/v1/wyjatki?status={s}&data_od={iso}&data_do={iso}&zlecenie_id={id}&kontrahent={nip}&typ={t}&strona={n}` | Filtrowana lista wyjątków z paginacją (kontrahent po `klucz_biznesowy`) | ACT-01, ACT-02 | FR-05 | 200, 400, 401, 403 |
 | API-08 | GET | `/api/v1/wyjatki/{id}` | Szczegóły wyjątku i porównanie CRM vs ERP | ACT-01, ACT-02 | FR-05 | 200, 401, 403, 404 |
 | API-09 | PATCH | `/api/v1/wyjatki/{id}` | Decyzja `ZATWIERDZONA`/`ODRZUCONA` z komentarzem | ACT-01 | FR-06, FR-07 | 200, 400, 401, 403, 404, 409 |
-| API-10 | GET | `/api/v1/audyt?od={iso}&do={iso}` | Odczyt rejestru `LOG_AUDYTU` (dla `ACT-01`: własne) | ACT-01, ACT-02, ACT-03 | FR-07 | 200, 400, 401 |
+| API-10 | GET | `/api/v1/audyt?od={iso}&do={iso}&uzytkownik_id={id}` | Odczyt rejestru `LOG_AUDYTU` (dla `ACT-01`: własne) | ACT-01, ACT-02, ACT-03 | FR-07 | 200, 400, 401, 403, 405 |
 | API-11 | GET | `/api/v1/audyt/eksport?format={csv\|json}` | Eksport raportu audytowego | ACT-02 | FR-08 | 200, 400, 401, 403 |
-| API-12 | PATCH | `/api/v1/konektory/{id}` | Aktualizacja adresu bazowego i cron | ACT-03 | FR-09 | 200, 400, 401, 403, 404 |
+| API-12 | PATCH | `/api/v1/konektory/{id}` | Aktualizacja adresu bazowego, `regulyMapowania` i harmonogramu cron | ACT-03 | FR-09 | 200, 400, 401, 403, 404 |
 | API-13 | POST | `/api/v1/uzytkownicy` | Utworzenie konta i przypisanie roli RBAC | ACT-03 | FR-10 | 201, 400, 401, 403, 409 |
+| API-14 | GET | `/api/v1/uzytkownicy` | Lista kont użytkowników i przypisanych ról | ACT-03 | FR-10 | 200, 401, 403 |
+| API-15 | PATCH | `/api/v1/uzytkownicy/{id}` | Zmiana roli RBAC lub dezaktywacja konta (`aktywny = false`) | ACT-03 | FR-10 | 200, 400, 401, 403, 404 |
+
+**Uwagi kontraktowe:**
+- Dla `API-10` (`/api/v1/audyt`) metody mutujące (`POST`, `PUT`, `PATCH`, `DELETE`) zwracają `405 Method Not Allowed` (RFC 9457) i rejestrują próbę w `LOG_AUDYTU`; przekazanie przez `ACT-01` parametru `uzytkownik_id` innego niż własny identyfikator konta zwraca `403 Forbidden` (RFC 9457) i rejestruje próbę w `LOG_AUDYTU`; zasób `/api/v1/audyt/{id}` nie jest udostępniany (`404 Not Found`), a rola bazodanowa aplikacji nie ma uprawnień `UPDATE`/`DELETE` (`GWT-17`).
+- Dla `API-15` zmiana roli lub ustawienie `aktywny = false` natychmiast unieważnia aktywne sesje użytkownika w `SESJA_UZYTKOWNIKA` (`ADR-003`).
 
 ### Szczegóły wybranych endpointów
 
@@ -421,7 +433,7 @@ sequenceDiagram
 { "id": 109, "tryb": "CSV", "status": "URUCHOMIONA", "sumaSha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" }
 ```
 
-**Błędy (RFC 9457):** `400` błędne kodowanie UTF-8 lub pusty plik · `401` brak sesji · `403` rola inna niż `ACT-03` · `413` przekroczony limit rozmiaru
+**Błędy (RFC 9457):** `400` błędne kodowanie UTF-8, rozszerzenie inne niż `.csv` lub pusty plik (odrzucenie synchroniczne przed utworzeniem sesji; brak kolumn nagłówka wykryty w `worker` skutkuje statusem `KWARANTANNA` wg `FR-03`) · `401` brak sesji · `403` rola inna niż `ACT-03` · `413` przekroczony limit rozmiaru
 
 #### API-09: `PATCH /api/v1/wyjatki/{id}`
 

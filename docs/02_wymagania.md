@@ -1,21 +1,18 @@
 # 2. Specyfikacja Wymagań Systemowych
 
-<!--
-Właściciel wiodący: Analityk Biznesowy (FR, procesy) + QA / Tech Writer (NFR, testowalność). Termin: v0.5.
-Minimum: ≥ 2 profile aktorów; ≥ 2 diagramy procesów (UML aktywności lub BPMN) ze ścieżkami błędów;
-10–15 User Stories z MoSCoW, Given/When/Then dla każdego "Must"; 6–8 mierzalnych NFR z ≥ 4 charakterystyk ISO/IEC 25010.
-Typowe błędy: wiele funkcji w jednej US ("…i…i…"); US z perspektywy systemu ("Jako system…");
-NFR bez liczby i warunków pomiaru; diagram bez ścieżki błędu; inne nazwy aktorów w diagramie i w tabeli.
--->
-
 ## 2.1. Aktorzy systemu (role użytkowników i uprawnienia)
 
-| ID | Aktor | Opis | Kluczowe uprawnienia | Interesariusz |
-|---|---|---|---|---|
-| ACT-01 | Specjalista ds. Rozliczeń | Pracownik operacyjny (profil biznesowy) weryfikujący niezgodności między CRM i ERP | Przegląd kolejki wyjątków, zatwierdzanie lub odrzucanie korekt z uzasadnieniem, filtrowanie sesji | INT-02 |
-| ACT-02 | Audytor / Kontroler Finansowy | Profil biznesowy do kontroli i audytu (odczyt bez modyfikacji danych operacyjnych) | Podgląd rejestrów audytu, historii decyzji, raportów uzgodnień i eksport zestawień | INT-03 |
-| ACT-03 | Administrator Integracji | Rola techniczna utrzymująca połączenia, harmonogramy i dostęp RBAC | Zarządzanie kontami i rolami, konfiguracja konektorów, reguł mapowania i harmonogramów | INT-04 |
-| ACT-04 | System CRM / ERP (API) | Aktor systemowy dostarczający paczki danych kontrahentów i dokumentów | Autoryzowany odczyt i eksport danych źródłowych (zgodnie z `OUT-01` bez zapisu zwrotnego) | INT-05 |
+| Operacja / zasób | ACT-01 Specjalista ds. Rozliczeń | ACT-02 Audytor / Kontroler Finansowy | ACT-03 Administrator Integracji | ACT-04 System CRM / ERP (API) |
+|---|:-:|:-:|:-:|:-:|
+| Podgląd historii sesji synchronizacji i KPI | ✔ | ✔ | ✔ | ✖ |
+| Odczyt kolejki wyjątków i szczegółów rozbieżności | ✔ | ✔ | ✖ | ✖ |
+| Zatwierdzanie lub odrzucanie korekt z komentarzem | ✔ | ✖ | ✖ | ✖ |
+| Podgląd rejestru audytu | własne | ✔ | ✔ | ✖ |
+| Eksport historii decyzji i raportów audytowych | ✖ | ✔ | ✖ | ✖ |
+| Ręczne uruchomienie sesji, import CSV i odczyt kwarantanny | ✖ | ✖ | ✔ | ✖ |
+| Konfiguracja konektorów, reguł mapowania i harmonogramów | ✖ | ✖ | ✔ | ✖ |
+| Zarządzanie kontami użytkowników i rolami (RBAC) | ✖ | ✖ | ✔ | ✖ |
+| Przekazywanie danych źródłowych (odczyt / eksport) | ✖ | ✖ | ✖ | ✔ |
 
 ### Macierz uprawnień (podstawa dla RBAC w rozdz. 5)
 
@@ -35,7 +32,7 @@ Legenda: `✔` pełny dostęp do operacji, `własne` dostęp ograniczony do wła
 ### PROC-01: Automatyczna synchronizacja i walidacja danych z CRM i ERP
 
 **Wyzwalacz:** harmonogram zadań wsadowych (`MOD-05`) lub ręczne uruchomienie sesji przez Administratora Integracji (`ACT-03`).
-· **Aktorzy:** `ACT-03`, `ACT-04` · **Moduły i cele:** `MOD-01`, `MOD-02`, `MOD-04`, `MOD-05`; `CEL-02`, `CEL-03`; wyłączenie `OUT-01` · **Powiązane wymagania:** `FR-01`, `FR-02`, `FR-03`, `FR-04`, `FR-09`, `FR-10` (przekrojowe), `FR-11`, `FR-12`
+· **Aktorzy:** `ACT-03`, `ACT-04` · **Moduły i cele:** `MOD-01`, `MOD-02`, `MOD-04`, `MOD-05`; `CEL-02`, `CEL-03`; wyłączenie `OUT-01` · **Powiązane wymagania:** `FR-01`, `FR-02`, `FR-03`, `FR-04`, `FR-07`, `FR-09`, `FR-10` (przekrojowe), `FR-11`, `FR-12`
 
 ```mermaid
 flowchart TD
@@ -123,7 +120,7 @@ Rozkład priorytetów MoSCoW (14 wymagań): `Must` 8 (57,1%), `Should` 3 (21,4%)
 | FR-04 | Wykrywanie duplikatów i niezgodności kwot lub statusów | Jako Administrator Integracji (`ACT-03`) chcę, aby silnik uzgadniania wykrywał duplikaty kartotek kontrahentów oraz różnice kwot i statusów między CRM i ERP według reguł mapowania, aby automatycznie tworzyć wyjątki ze statusem `NOWA` i ograniczać duplikaty po zamknięciu miesiąca (`CEL-02`). | ACT-03 | Must | PROC-01 | MOD-02 |
 | FR-05 | Przeglądanie i filtrowanie kolejki wyjątków | Jako Specjalista ds. Rozliczeń (`ACT-01`) chcę filtrować kolejkę wyjątków (po statusie, dacie, sesji, kontrahencie i typie niezgodności) oraz porównywać obok siebie wartości z CRM i ERP, aby szybciej diagnozować rozbieżności (`CEL-01`). | ACT-01 | Must | PROC-02 | MOD-03 |
 | FR-06 | Zatwierdzanie lub odrzucanie korekty z uzasadnieniem | Jako Specjalista ds. Rozliczeń (`ACT-01`) chcę lokalnie zatwierdzić lub odrzucić wyjątek ze statusem `NOWA` po wpisaniu obowiązkowego komentarza (bez zapisu zwrotnego do źródeł, `OUT-01`), aby zamknąć rozbieżność z jawnym uzasadnieniem decyzji (`CEL-01`, `CEL-03`). | ACT-01 | Must | PROC-02 | MOD-03 |
-| FR-07 | Niezmienny rejestr audytu decyzji i sesji | Jako Audytor / Kontroler Finansowy (`ACT-02`) chcę mieć dostęp wyłącznie do odczytu niezmiennego rejestru każdej sesji synchronizacji, zmiany statusu oraz decyzji operatora (kto, kiedy, powód), aby potwierdzić 100% pokrycia śladem audytowym (`CEL-03`). | ACT-02 | Must | PROC-02 | MOD-04 |
+| FR-07 | Niezmienny rejestr audytu decyzji i sesji | Jako Audytor / Kontroler Finansowy (`ACT-02`) chcę mieć dostęp wyłącznie do odczytu niezmiennego rejestru każdej sesji synchronizacji, zmiany statusu oraz decyzji operatora (kto, kiedy, powód), aby potwierdzić 100% pokrycia śladem audytowym (`CEL-03`). | ACT-02 | Must | PROC-01, PROC-02 | MOD-04 |
 | FR-08 | Eksport historii decyzji i raportów uzgodnień | Jako Audytor / Kontroler Finansowy (`ACT-02`) chcę eksportować przefiltrowaną historię decyzji i raporty sesji do pliku CSV lub JSON, aby przekazywać zestawienia do kontroli finansowej i archiwizacji. | ACT-02 | Should | PROC-02 | MOD-04 |
 | FR-09 | Konfiguracja konektorów, reguł mapowania i harmonogramu | Jako Administrator Integracji (`ACT-03`) chcę edytować w panelu parametry źródeł danych, reguły dopasowania pól oraz harmonogram zadań wsadowych, aby dostosowywać integrację bez ręcznej modyfikacji plików konfiguracyjnych. | ACT-03 | Should | PROC-01 | MOD-05 |
 | FR-10 | Zarządzanie kontami użytkowników i egzekwowanie RBAC | Jako Administrator Integracji (`ACT-03`) chcę zarządzać kontami użytkowników i przypisywać im role (`ACT-01`, `ACT-02`, `ACT-03`) zgodnie z macierzą uprawnień z sekcji 2.1, aby system blokował nieuprawnione operacje kodem `HTTP 403`. | ACT-03 | Must | PROC-01, PROC-02 | MOD-05 |
@@ -159,8 +156,8 @@ Kryteria dotyczą wszystkich wymagań o priorytecie `Must` (`FR-01` do `FR-07` o
   - **Then** system odczytuje rekordy z pliku CSV, oznacza źródło paczki jako `CSV` w metadanych sesji i przekazuje paczkę do walidacji schematu (`FR-03`)
 - **GWT-05 (scenariusz błędu):**
   - **Given** sesja w trybie awaryjnego importu CSV
-  - **When** plik CSV jest pusty, ma nieprawidłowe kodowanie (inne niż UTF-8) lub brakuje w nim wymaganych kolumn nagłówka
-  - **Then** system odrzuca plik bez częściowego zapisu rekordów, ustawia status sesji `KWARANTANNA` (albo `ZAKONCZONA_BLEDEM` przy braku pliku) i rejestruje przyczynę w audycie
+  - **When** plik CSV jest pusty lub ma nieprawidłowe kodowanie (inne niż UTF-8) albo jako poprawny plik UTF-8 nie zawiera wymaganych kolumn nagłówka
+  - **Then** pusty plik lub błędne kodowanie są odrzucane synchronicznie przez `API-04` kodem `HTTP 400` (bez utworzenia sesji), natomiast brak wymaganych kolumn nagłówka wykryty w procesie `worker` kieruje paczkę do kwarantanny (status sesji `KWARANTANNA`, `FR-03`)
 
 #### FR-03: Walidacja schematu i kwarantanna błędnych paczek
 
@@ -187,7 +184,7 @@ Kryteria dotyczą wszystkich wymagań o priorytecie `Must` (`FR-01` do `FR-07` o
 #### FR-05: Przeglądanie i filtrowanie kolejki wyjątków
 
 - **GWT-10 (ścieżka główna):**
-  - **Given** użytkownik zalogowany z rolą `ACT-01`, `ACT-02` lub `ACT-03` oraz istniejące wyjątki w bazie
+  - **Given** użytkownik zalogowany z rolą `ACT-01` lub `ACT-02` oraz istniejące wyjątki w bazie
   - **When** użytkownik otwiera kolejkę wyjątków, ustawia filtry (status `NOWA`, zakres dat, identyfikator sesji lub kontrahenta) i otwiera wybrany rekord
   - **Then** system zwraca listę pasujących rekordów oraz wyświetla obok siebie wartości z CRM i ERP wraz ze statusem i regułą, która wygenerowała wyjątek
 - **GWT-11 (scenariusz błędu i braku wyników):**
@@ -223,7 +220,7 @@ Kryteria dotyczą wszystkich wymagań o priorytecie `Must` (`FR-01` do `FR-07` o
 - **GWT-17 (scenariusz błędu - próba modyfikacji lub dostępu poza uprawnieniami):**
   - **Given** istniejące wpisy w rejestrze audytu
   - **When** dowolny użytkownik próbuje zmodyfikować albo usunąć wpis audytu lub `ACT-01` próbuje pobrać wpisy audytowe innego użytkownika
-  - **Then** system odrzuca żądanie (`HTTP 403` lub `HTTP 405`), pozostawia rekord bez zmian i rejestruje próbę naruszenia integralności lub dostępu
+  - **Then** system odrzuca żądanie (`HTTP 403` przy próbie odczytu wpisów innego użytkownika, `HTTP 405` dla metod mutujących na `/api/v1/audyt` lub `HTTP 404` dla nieudostępnianego zasobu `/api/v1/audyt/{id}`), pozostawia rekord bez zmian i rejestruje próbę naruszenia integralności lub dostępu
 
 #### FR-10: Zarządzanie kontami użytkowników i egzekwowanie RBAC
 
