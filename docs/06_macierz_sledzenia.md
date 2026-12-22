@@ -25,18 +25,18 @@
 | :--- | :--- | :--- | :--- | :--- |
 | NFR-01 | Czas odpowiedzi p95 < 500 ms (30 uż., 100 tys. rek.) | `app` (FastAPI), izolacja `worker`, indeksy i paginacja w `db` (PostgreSQL 18) | 3.2, 3.3, 4.1, 4.3, ADR-001, ADR-002, ADR-004 | test obciążeniowy (k6 / JMeter) |
 | NFR-02 | Synchronizacja 10 000 rekordów <= 5 min | `worker` (`APScheduler 3.11`, `httpx 0.29`, `csv`), indeks `(nip_kontrahenta, typ_dokumentu)` | 3.2, 3.3, 4.1, 4.2, ADR-004 | test wydajnościowy zadania wsadowego |
-| NFR-03 | Argon2id, TLS 1.2+, sekrety z ENV, audyt append-only | `caddy`, `app` (`pwdlib[argon2]`, sesje, CSRF, ENV), `worker`, `db` (`LOG_AUDYTU` append-only) | 3.1, 3.2, 3.3, 4.1, 4.3, 5.1 (v0.9), ADR-001..ADR-004 | przegląd konfiguracji, SAST, testy HTTP 403/405 |
-| NFR-04 | Minimalizacja RODO, retencja 5 lat / 30 dni | `db` (`KWARANTANNA_PACZKI.retencja_do` i `IMPORT_CSV_STAGING.retencja_do` +30 dni, `LOG_AUDYTU` 5 lat), minimalizacja `dane_paczki` | 3.2, 3.3, 4.1, 5.2 (v0.9), ADR-002..ADR-004 | przegląd schematu DB i test retencji |
-| NFR-05 | Dostępność >= 99,5%, RPO <= 15 min, RTO <= 2 h | `db` (PostgreSQL 18 + kopia pełna i `WAL`) + magazyn S3-compatible w drugiej lokalizacji UE (`backup_s3`, koncepcja) | 3.1, 3.2, 3.3, 5.3, 5.4 (v0.9), ADR-002 | monitoring uptime i test odtworzenia backupu |
+| NFR-03 | Argon2id, TLS 1.2+, sekrety z ENV, audyt append-only | `caddy`, `app` (`pwdlib[argon2]`, sesje, CSRF, ENV), `worker`, `db` (`LOG_AUDYTU` append-only) | 3.1, 3.2, 3.3, 4.1, 4.3, 5.1, 5.3, ADR-001..ADR-004 | przegląd konfiguracji, SAST, testy HTTP 403/405 |
+| NFR-04 | Minimalizacja RODO, retencja 5 lat / 30 dni | `db` (`KWARANTANNA_PACZKI.retencja_do` i `IMPORT_CSV_STAGING.retencja_do` +30 dni, `LOG_AUDYTU` 5 lat), minimalizacja `dane_paczki` | 3.2, 3.3, 4.1, 5.2, ADR-002..ADR-004 | przegląd schematu DB i test retencji |
+| NFR-05 | Dostępność >= 99,5%, RPO <= 15 min, RTO <= 2 h | `db` (PostgreSQL 18 + kopia pełna i `WAL`) + magazyn S3-compatible w drugiej lokalizacji UE (`backup_s3`, koncepcja) | 3.1, 3.2, 3.3, 5.3, 5.4, ADR-002 | monitoring uptime i test odtworzenia backupu |
 | NFR-06 | Zgodność interfejsu webowego z WCAG 2.1 AA | `app` (`Jinja2 3.1.6` + `htmx 2.x`, semantyczny HTML i CSS o kontraście >= 4,5:1, nawigacja klawiaturą) | 3.2, 3.3, ADR-001 | audyt Lighthouse/axe i test manualny |
-| NFR-07 | Pokrycie testami >= 70%, błędy RFC 9457 | `app` (błędy `application/problem+json` RFC 9457 w `API-01..API-15`), `pytest` / `pytest-cov` | 3.3, 4.3, 5.x (v0.9), ADR-001, ADR-003 | raport pokrycia CI i testy kontraktowe API |
-| NFR-08 | Konteneryzacja Docker Compose, 2 ostatnie wersje przeglądarek | `Docker Compose` (`caddy`, `app`, `worker`, `db`, wspólny obraz Python 3.13), UI >= 1280x720 px | 3.2, 3.3, 5.x (v0.9), ADR-001, ADR-003, ADR-004 | test czystego uruchomienia i testy w przeglądarkach |
+| NFR-07 | Pokrycie testami >= 70%, błędy RFC 9457 | `app` (błędy `application/problem+json` RFC 9457 w `API-01..API-15`), `pytest` / `pytest-cov` | 3.3, 4.3, 5.1, 5.3, ADR-001, ADR-003 | raport pokrycia CI i testy kontraktowe API |
+| NFR-08 | Konteneryzacja Docker Compose, 2 ostatnie wersje przeglądarek | `Docker Compose` (`caddy`, `app`, `worker`, `db`, wspólny obraz Python 3.13), UI >= 1280x720 px | 3.2, 3.3, 5.3, ADR-001, ADR-003, ADR-004 | test czystego uruchomienia i testy w przeglądarkach |
 
 ## 6.3. Kontrola pokrycia
 
 | Miara | Wartość |
 | :--- | :--- |
 | Liczba FR Must / pokrytych | 8 / 8 (pełne pokrycie w rozdz. 2, 3, 4 i `ADR-001..ADR-004`) |
-| Liczba NFR / pokrytych | 8 / 3 w pełni w dokumentacji (`NFR-01`, `NFR-02`, `NFR-06`); 5/8 (`NFR-03..NFR-05`, `NFR-07`, `NFR-08`) do domknięcia w rozdz. 5 |
+| Liczba NFR / pokrytych | 8 / 8 (pełne pokrycie w rozdz. 2, 3, 4, 5 i `ADR-001..ADR-004`) |
 | Elementy architektury bez powiązanego wymagania | brak (`caddy`, `app`, `worker`, `db`, `notify`, `backup_s3` powiązane z `FR-01..FR-12`, `NFR-01..NFR-08`, `OGR-01`) |
 | Tabele ERD bez powiązanego wymagania | brak (wszystkie 10 tabel `ROLA`..`LOG_AUDYTU` powiązane z `FR-01..FR-12` oraz `NFR-01..NFR-04`) |
