@@ -12,7 +12,7 @@ Makiety nie są obowiązkowe, ale są **mile widziane**: mogą podnieść ocenę
 **Inne pliki w tym katalogu (obowiązkowe przed sesją odbiorczą):**
 
 - `prezentacja.pdf` — prezentacja na obronę (sesja odbiorcza w BBB); w razie awarii łącza prowadzący wyświetli ją z repozytorium.
-- `protokol_odbioru.md` — protokół zdawczo-odbiorczy (wzór `S10_protokol_zdawczo_odbiorczy.md`), dodany osobnym PR z gałęzi `docs/protokol-odbioru`; akceptowany na sesji odbiorczej przez *Approve* PM i *Approve* + scalenie przez prowadzącego.
+- `protokol_odbioru.md`: protokół zdawczo-odbiorczy (wzór `S10_protokol_zdawczo_odbiorczy.md`), dodany osobnym PR z gałęzi `docs/protokol-odbioru`; akceptowany na sesji odbiorczej przez *Approve* PM i *Approve* oraz scalenie przez prowadzącego (`CONTRIBUTING.md` dopuszcza też podpisany `protokol_odbioru.pdf`).
 
 **Makiety:**
 
